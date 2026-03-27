@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: generate
+    description: Novel generation operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /generate:
+    post:
+      operationId: generateNovelOpening
+      tags: [generate]
+      summary: Generate a Chinese novel opening
+      description: Generates a Chinese novel opening using OpenAI based on keywords and options
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRequest"
+      responses:
+        "200":
+          description: Successfully generated novel opening
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    GenerateRequest:
+      type: object
+      properties:
+        keywords:
+          type: string
+          description: User-provided keywords for the novel opening
+        genre:
+          type: string
+          enum: [悬疑, 奇幻, 校园, 爱情, 科幻]
+          description: Genre of the novel
+        pov:
+          type: string
+          enum: [第一人称, 第三人称]
+          description: Point of view
+        length:
+          type: string
+          enum: [短, 中, 长]
+          description: Length of the opening
+      required:
+        - keywords
+        - genre
+        - pov
+        - length
+    GenerateResponse:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Generated novel opening text
+      required:
+        - text
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
