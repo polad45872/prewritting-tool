@@ -88,14 +88,22 @@ const relationshipFrameworks = {
     "让关键词像一处场景里逐步被察觉的异样细节。",
   ],
   emotion: [
-    "让关键词组织成一条内心情绪被触发、放大、回响的链路。",
-    "让关键词分别对应情绪来源、身体反应和意识偏差。",
-    "让关键词像人物情感压力在外部世界中的投影。",
+    "以人物当下的情绪为起点，让第一个关键词触发情绪波动，第二个关键词承接为身体反应，第三个关键词转化为外部感知异常，后续关键词继续扩散这一情绪。",
+    "关键词之间必须存在可感知的递进关系，而不是各自服务于氛围描写。",
+    "外部世界要呈现为人物情绪不断外溢后的结果。",
+    "不要把情绪写成柔性的抒情背景，而要让它成为连接所有关键词的组织力量。",
   ],
 } as const;
 
 function normalizeText(text: string) {
   return text.replace(/\r\n/g, "\n").trim();
+}
+
+function stripFormattingMarks(text: string) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1");
 }
 
 function getParagraphCount(text: string) {
@@ -210,7 +218,8 @@ function buildUserPrompt(data: GenerateNovelOpeningBodyType) {
 4. 这只是开头段落，只负责起势、建立氛围、引出下文，不要把情节写得过于完整。
 5. 优先围绕核心关键词展开，背景关键词作为陪衬、回响或尾部提示。
 6. 关键词整体进入顺序尽量参考从左到右，但不要机械点名列举。
-7. 直接输出小说正文，不要加标题或说明。${revisionBlock}
+7. 不要写出明显的“关键词串联痕迹”，不要让读者感觉你是在按清单依次填词；关键词只应作为隐含的组织骨架，自然融入叙述。
+8. 直接输出小说正文，不要加标题或说明。${revisionBlock}
 
 请直接输出小说开头：`;
 }
@@ -226,7 +235,9 @@ const systemPrompt = `你是一名擅长创作中文小说开篇的专业作者�
 5. 多用场景、动作、感官细节和人物当下状态承载信息，少做抽象说明。
 6. 不要空泛抒情，不要先讲大道理，不要写成简介、大纲、设定说明。
 7. 关键词必须形成主次关系与进入顺序，不要平均使用。
-8. 直接输出正文，不加标题，不加引号，不加解释。`;
+8. 直接输出正文，不加标题，不加引号，不加解释。
+9. 禁止使用 Markdown 或任何强调符号，尤其不要出现 **关键词**、__关键词__、反引号包裹词语、项目符号标题或标签式提示。
+10. 禁止写出明显的关键词拼接感、罗列感、填词感，不能让句子看起来像按顺序把关键词硬塞进去。`;
 
 router.post("/generate", async (req, res): Promise<void> => {
   try {
@@ -261,7 +272,9 @@ router.post("/generate", async (req, res): Promise<void> => {
       ],
     });
 
-    let text = firstResponse.choices[0]?.message?.content?.trim();
+    let text = stripFormattingMarks(
+      firstResponse.choices[0]?.message?.content?.trim() ?? "",
+    );
 
     if (!text) {
       req.log.error({ response: firstResponse }, "DeepSeek returned empty content");
@@ -298,7 +311,9 @@ router.post("/generate", async (req, res): Promise<void> => {
         ],
       });
 
-      const retryText = retryResponse.choices[0]?.message?.content?.trim();
+      const retryText = stripFormattingMarks(
+        retryResponse.choices[0]?.message?.content?.trim() ?? "",
+      );
       if (retryText) {
         text = retryText;
       }
