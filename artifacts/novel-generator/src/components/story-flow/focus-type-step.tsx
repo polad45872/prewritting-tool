@@ -38,7 +38,7 @@ const GROUP = {
   imageWidth: 307,
   imageHeight: 476,
   gap: 120,
-  firstX: 549,
+  firstX: 507,
 } as const;
 
 const SELECTOR = {
@@ -260,24 +260,49 @@ export function FocusTypeStep({
                     height: `${GROUP.height}px`,
                     margin: "0px",
                     padding: "0px",
-                    border: `${GROUP.strokeWidth}px solid ${GROUP.stroke}`,
-                    borderRadius: `${GROUP.radius}px`,
+                    border: "0px",
                     backgroundColor: "transparent",
                     cursor: "pointer",
                   }}
                 >
+                  <svg
+                    width={GROUP.width}
+                    height={GROUP.height}
+                    viewBox={`0 0 ${GROUP.width} ${GROUP.height}`}
+                    style={{
+                      position: "absolute",
+                      left: "0px",
+                      top: "0px",
+                      display: "block",
+                      overflow: "visible",
+                    }}
+                  >
+                    <rect
+                      x={GROUP.strokeWidth / 2}
+                      y={GROUP.strokeWidth / 2}
+                      width={GROUP.width - GROUP.strokeWidth}
+                      height={GROUP.height - GROUP.strokeWidth}
+                      rx={GROUP.radius}
+                      ry={GROUP.radius}
+                      fill="none"
+                      stroke={GROUP.stroke}
+                      strokeWidth={GROUP.strokeWidth}
+                      shapeRendering="geometricPrecision"
+                    />
+                  </svg>
                   <img
                     src={`${import.meta.env.BASE_URL}${option.image}`}
                     alt=""
                     draggable={false}
                     style={{
                       position: "absolute",
-                      left: `${(GROUP.width - GROUP.imageWidth) / 2}px`,
-                      top: `${(GROUP.height - GROUP.imageHeight) / 2}px`,
+                      left: "50%",
+                      top: "50%",
                       width: `${GROUP.imageWidth}px`,
                       height: `${GROUP.imageHeight}px`,
                       objectFit: "cover",
                       display: "block",
+                      transform: "translate(-50%, -50%)",
                     }}
                   />
                 </button>
@@ -303,12 +328,34 @@ export function FocusTypeStep({
                       height: `${SELECTOR.size}px`,
                       margin: "0px",
                       padding: "0px",
-                      borderRadius: "25px",
-                      border: `1px solid ${SELECTOR.stroke}`,
-                      backgroundColor: isSelected ? SELECTOR.fill : "transparent",
+                      border: "0px",
+                      backgroundColor: "transparent",
                       cursor: "pointer",
                     }}
-                  />
+                  >
+                    <svg
+                      width={SELECTOR.size}
+                      height={SELECTOR.size}
+                      viewBox={`-1 -1 ${SELECTOR.size + 2} ${SELECTOR.size + 2}`}
+                      style={{
+                        position: "absolute",
+                        left: "0px",
+                        top: "0px",
+                        display: "block",
+                        overflow: "visible",
+                      }}
+                    >
+                      <circle
+                        cx={SELECTOR.size / 2}
+                        cy={SELECTOR.size / 2}
+                        r={SELECTOR.size / 2 - 1.5}
+                        fill={isSelected ? SELECTOR.fill : "none"}
+                        stroke={SELECTOR.stroke}
+                        strokeWidth="1"
+                        shapeRendering="geometricPrecision"
+                      />
+                    </svg>
+                  </button>
                   <div
                     style={{
                       position: "absolute",
@@ -342,12 +389,36 @@ export function FocusTypeStep({
               height: `${ACTION.height}px`,
               margin: "0px",
               padding: "0px",
-              borderRadius: `${ACTION.radius}px`,
-              border: `1px solid ${ACTION.stroke}`,
+              border: "0px",
               backgroundColor: ACTION.bg,
               cursor: "pointer",
             }}
           >
+            <svg
+              width={ACTION.width}
+              height={ACTION.height}
+              viewBox={`0 0 ${ACTION.width} ${ACTION.height}`}
+              style={{
+                position: "absolute",
+                left: "0px",
+                top: "0px",
+                display: "block",
+                overflow: "visible",
+              }}
+            >
+              <rect
+                x="0.5"
+                y="0.5"
+                width={ACTION.width - 1}
+                height={ACTION.height - 1}
+                rx={ACTION.radius}
+                ry={ACTION.radius}
+                fill={ACTION.bg}
+                stroke={ACTION.stroke}
+                strokeWidth="1"
+                shapeRendering="geometricPrecision"
+              />
+            </svg>
             <span
               style={{
                 position: "absolute",

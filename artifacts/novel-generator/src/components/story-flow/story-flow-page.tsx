@@ -44,24 +44,41 @@ export function StoryFlowPage() {
   const [step, setStep] = useState<Step>(1);
   const [state, setState] = useState<StoryFlowState>(initialState);
   const [localError, setLocalError] = useState<string>();
+  const [previousKeywordNodes, setPreviousKeywordNodes] = useState<KeywordNode[] | null>(null);
+  const [latestGeneratedKeywordNodes, setLatestGeneratedKeywordNodes] = useState<KeywordNode[] | null>(null);
+  const [previousResultText, setPreviousResultText] = useState<string>("");
+  const [generationCount, setGenerationCount] = useState(0);
 
   const {
     mutate: generateOpening,
     isPending,
-    data,
     error,
     isError,
   } = useGenerateNovelOpening();
 
   const handleGenerate = () => {
     try {
+      const generationSnapshot = state.keywordNodes.map((node) => ({ ...node }));
+      const latestResultSnapshot = state.resultText;
       const request = buildGenerateOpeningRequest(state);
       setLocalError(undefined);
+      setState((current) => ({
+        ...current,
+        resultText: "",
+      }));
 
       generateOpening(
         { data: request },
         {
           onSuccess: (response) => {
+            setGenerationCount((current) => current + 1);
+            setPreviousKeywordNodes(
+              latestGeneratedKeywordNodes
+                ? latestGeneratedKeywordNodes.map((node) => ({ ...node }))
+                : null,
+            );
+            setPreviousResultText(latestResultSnapshot);
+            setLatestGeneratedKeywordNodes(generationSnapshot);
             setState((current) => ({
               ...current,
               resultText: response.text,
@@ -78,7 +95,7 @@ export function StoryFlowPage() {
     }
   };
 
-  const resultText = data?.text ?? state.resultText;
+  const resultText = state.resultText;
 
   if (step === 1) {
     return (
@@ -115,8 +132,10 @@ export function StoryFlowPage() {
     return (
       <KeywordNodesStep
         nodes={state.keywordNodes}
+        previousNodes={previousKeywordNodes}
         isPending={isPending}
         resultText={resultText}
+        previousResultText={previousResultText}
         errorMessage={localError ?? (isError ? error?.message : undefined)}
         onNodesChange={(nodes) =>
           setState((current) => ({
@@ -124,6 +143,8 @@ export function StoryFlowPage() {
             keywordNodes: nodes,
           }))
         }
+        canRewind={generationCount >= 2 && !!previousKeywordNodes}
+        onRewind={() => undefined}
         onBack={() => setStep(2)}
         onGenerate={handleGenerate}
       />
